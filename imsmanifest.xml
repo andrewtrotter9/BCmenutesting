@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest identifier="PayPal_Storyline_Intro" version="1"
+  xmlns="http://www.imsglobal.org/xsd/imscp_v1p1"
+  xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_v1p3"
+  xmlns:adlseq="http://www.adlnet.org/xsd/adlseq_v1p3"
+  xmlns:adlnav="http://www.adlnet.org/xsd/adlnav_v1p3"
+  xmlns:imsss="http://www.imsglobal.org/xsd/imsss"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.imsglobal.org/xsd/imscp_v1p1 imscp_v1p1.xsd http://www.adlnet.org/xsd/adlcp_v1p3 adlcp_v1p3.xsd http://www.adlnet.org/xsd/adlseq_v1p3 adlseq_v1p3.xsd http://www.adlnet.org/xsd/adlnav_v1p3 adlnav_v1p3.xsd http://www.imsglobal.org/xsd/imsss imsss_v1p0.xsd">
+  <metadata>
+    <schema>ADL SCORM</schema>
+    <schemaversion>2004 4th Edition</schemaversion>
+  </metadata>
+  <organizations default="ORG">
+    <organization identifier="ORG">
+      <title>PayPal Storyline template: Introduction</title>
+      <item identifier="ITEM1" identifierref="RES1">
+        <title>Introduction</title>
+      </item>
+    </organization>
+  </organizations>
+  <resources>
+    <resource identifier="RES1" type="webcontent" adlcp:scormType="sco" href="index.html">
+      <file href="fonts/PayPalPro-Black.otf"/>
+      <file href="fonts/PayPalPro-Bold.otf"/>
+      <file href="fonts/PayPalPro-BoldItalic.otf"/>
+      <file href="fonts/PayPalPro-Book.otf"/>
+      <file href="fonts/PayPalPro-BookItalic.otf"/>
+      <file href="fonts/Poppins-Bold-B13A54C8.woff"/>
+      <file href="fonts/Poppins-Bold-C5A9EA9F.woff"/>
+      <file href="fonts/Poppins-Regular.woff2"/>
+      <file href="fonts/RobotoMono-Bold.ttf"/>
+      <file href="fonts/RobotoMono-Regular.ttf"/>
+      <file href="index.html"/>
+      <file href="lib/course.json"/>
+      <file href="lib/img/5ViaRNFCEcI.png"/>
+      <file href="lib/img/5YyKToHEsS0_R000000.png"/>
+      <file href="lib/img/5YyKToHEsS0_RFFFFFF.png"/>
+      <file href="lib/img/5nGXW822Dq7.png"/>
+      <file href="lib/img/5qqtEd8w82k.png"/>
+      <file href="lib/img/63fMcfI3kmJ.png"/>
+      <file href="lib/img/653p7rizcQu.png"/>
+      <file href="lib/img/659tkLkh135.png"/>
+      <file href="lib/img/6XzBRVnciMO.png"/>
+      <file href="lib/img/6hFOERAY3zs.png"/>
+      <file href="lib/img/6hKpifDPH5H_R000000.png"/>
+      <file href="lib/img/6hKpifDPH5H_RFFFFFF.png"/>
+      <file href="lib/player.css"/>
+      <file href="lib/player.js"/>
+      <file href="lib/scorm.js"/>
+      <file href="lib/slides/5vraaOkSLJX.json"/>
+      <file href="story/triggers.js"/>
+      <file href="story/user.js"/>
+    </resource>
+  </resources>
+</manifest>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PayPal Storyline template: Introduction</title>
+<style>
+/* VOICE: a working prototype: the course stage alone on screen, back end tucked away
+   IDEA: a Storyline preview window with a developer drawer, per the storyline-ui shell
+   PICTURE: the live 1280x720 slide, scaled to fit above a slim handle strip
+   COLOUR and TYPE: PayPal Storyline design system tokens (ink black, surface-alt #161616, bright-blue #60CDFF, venmo-blue #008CFF); PayPal Pro
+   LAYOUT: stage centred in the viewport; developer panel fixed to the bottom, closed on load */
+:root{color-scheme:dark;--black:#000;--alt:#161616;--line:#2c2c2c;--ink:#fff;--muted:#b3b3b3;--bright:#60CDFF;--venmo:#008CFF;--deep:#002991;--handle:56px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0b0b0b;color:var(--ink);font:16px/1.5 'PayPal Pro',Helvetica,Arial,sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="lib/player.css">
+</head>
+<body>
+<style>
+#viewport{position:fixed;left:0;right:0;top:0;bottom:var(--handle);display:grid;justify-items:center;align-items:start}
+#wrap{position:relative;overflow:hidden;background:#000;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#wrap .stage{transform-origin:0 0}
+#devToggle{position:fixed;left:12px;bottom:8px;z-index:200;min-height:40px;padding:0 18px;border-radius:999px;border:1px solid #5a5a5a;background:var(--alt);color:var(--ink);font:700 15px 'PayPal Pro',sans-serif;cursor:pointer;display:flex;align-items:center;gap:10px}
+#devToggle::before{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-top:2px solid currentColor;transform:rotate(-45deg) translate(-1px,1px)}
+#devToggle[aria-expanded=true]::before{transform:rotate(135deg) translate(-1px,1px)}
+#devToggle:focus-visible,#dev button:focus-visible{outline:3px solid var(--bright);outline-offset:3px}
+#where{position:fixed;left:200px;right:12px;bottom:8px;height:40px;display:flex;align-items:center;color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dev{position:fixed;left:0;right:0;bottom:var(--handle);z-index:190;height:min(56vh,460px);padding:16px 20px 20px;background:var(--alt);border-top:2px solid var(--venmo);overflow:auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);grid-template-areas:"proto proto proto" "flow flow flow" "vars xapi notes";gap:18px 24px;align-content:start}
+#dev[hidden]{display:none}
+#dev h2{margin:0 0 10px;font-size:15px;font-weight:900;color:var(--bright)}
+#dev .proto{grid-area:proto;margin:0;color:var(--muted);font-size:14px}
+#flowSec{grid-area:flow}#varSec{grid-area:vars}#xapiSec{grid-area:xapi}#noteSec{grid-area:notes}
+#flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;list-style:none;margin:0;padding:0}
+#flow li{display:flex;align-items:center;gap:8px}
+#flow li+li::before{content:"\2192";color:#6b6b6b}
+.node{min-height:44px;padding:8px 14px;border:1px solid #4a4a4a;border-radius:12px;background:var(--black);color:var(--ink);font:700 15px 'PayPal Pro',sans-serif;text-align:left;cursor:pointer}
+.node small{display:block;font-weight:450;font-size:13px;color:var(--muted)}
+.node[aria-current=step]{background:var(--deep);border-color:var(--bright)}
+#vars{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:5px 10px;border-radius:8px;background:var(--black);border:1px solid var(--line);font:14px/1.4 'Roboto Mono',ui-monospace,monospace;transition:background .3s,border-color .3s}
+.chip b{color:var(--bright);font-weight:700}
+.chip.flash{background:#00264d;border-color:var(--venmo)}
+.chip.na{opacity:.6}
+#xapi{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font:13px/1.45 'Roboto Mono',ui-monospace,monospace}
+#xapi li{padding:6px 9px;border-radius:8px;background:var(--black);border:1px solid var(--line)}
+#xapi li em{font-style:normal;color:var(--bright)}
+#xapi .empty{color:var(--muted);border-style:dashed}
+#notes p{margin:0 0 10px;font-size:15px}
+#notes b{display:block;font-weight:900}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.tools button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #6b6b6b;background:transparent;color:var(--ink);font:700 14px 'PayPal Pro',sans-serif;cursor:pointer}
+.tools button[aria-pressed=true]{background:var(--ink);color:var(--black)}
+@media (max-width:900px){#dev{grid-template-columns:minmax(0,1fr);grid-template-areas:"proto" "flow" "vars" "xapi" "notes";height:min(70vh,560px)}#where{display:none}}
+</style>
+
+<main id="viewport" aria-label="Course preview">
+  <div id="wrap" class="stagewrap"><div class="stage" id="stage"></div></div>
+  <div id="sr-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+</main>
+
+<button id="devToggle" type="button" aria-expanded="false" aria-controls="dev">Developer panel</button>
+<p id="where" aria-hidden="true"></p>
+
+<aside id="dev" hidden aria-label="Developer panel (prototype only)">
+  <p class="proto">Prototype only. Not part of the course. Rebuilt from the published V182 Storyline data; 1280×720 stage.</p>
+  <section id="flowSec"><h2>Course flow</h2><ol id="flow"></ol></section>
+  <section id="varSec"><h2>Storyline variables</h2><div id="vars"></div></section>
+  <section id="xapiSec"><h2>xAPI statements</h2><ul id="xapi"><li class="empty">Learner decisions appear here (MCQ answers, steps viewed).</li></ul></section>
+  <section id="noteSec"><h2>Template notes</h2><div id="notes"></div>
+    <div class="tools">
+      <button type="button" id="restart">Restart slide (R)</button>
+      <button type="button" id="hot" aria-pressed="false">Show hotspots (H)</button>
+      <button type="button" id="reset">Reset (dev)</button>
+    </div>
+  </section>
+</aside>
+
+<script src="lib/scorm.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="story/triggers.js"></script>
+<script src="story/user.js"></script>
+<script src="lib/player.js"></script>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const T = [
+  { id: '5vraaOkSLJX', name: 'Introduction', type: 'Splash, looping image carousel', src: '1.1', gate: 'none', own: ['transition'],
+    notes: [['How it works', 'Three image sections wipe on and off in a loop (the course\u2019s own GSAP script: wipe in 0.6 s, hold 2 s, wipe out 0.6 s, sections start 0 / 1.8 / 3.6 s, power3.inOut). Start plays the wipe into the course.'],
+            ['Accessibility', 'Auto-playing loop has no pause control and runs past 5 seconds (WCAG 2.2.2). Accepted for this pilot; flag before client use.']] }
+];
+const SHARED = [
+  ['Shared shell', 'Back and forward discs and Home grow 10% on hover (the course’s own JS). Forward plays the direction-coloured wipe, then loads the next template.'],
+  ['Accessibility flags (original kept)', 'Blue “Knowledge check” and “Results” labels are 3.4:1 on white; white labels on blue pills fail too. Focus order follows the screen, not Storyline’s focus order. The design system has passing fixes ready.'],
+];
+const CORE = ['triggerEnableNext', 'HideBack', 'HideNext', 'transition', 'transition_colour_NEXT', 'transition_colour_BACK'];
+const VERBS = { answered: 'http://adlnet.gov/expapi/verbs/answered', experienced: 'http://adlnet.gov/expapi/verbs/experienced', completed: 'http://adlnet.gov/expapi/verbs/completed', interacted: 'http://adlnet.gov/expapi/verbs/interacted' };
+
+const stage = $('#stage'), wrap = $('#wrap'), view = $('#viewport');
+// Snap the frame to whole pixels (a half-pixel offset showed the page background as a seam above the slide)
+// and scale the stage to cover the frame exactly.
+const fit = () => {
+  const vw = view.clientWidth, vh = view.clientHeight, s = Math.min(vw / 1280, vh / 720);
+  const w = Math.floor(1280 * s), h = Math.floor(720 * s);
+  wrap.style.width = w + 'px'; wrap.style.height = h + 'px';
+  wrap.style.marginTop = Math.floor((vh - h) / 2) + 'px';
+  stage.style.transform = `scale(${Math.max(w / 1280, h / 720)})`;
+};
+new ResizeObserver(fit).observe(view); fit();
+
+/* developer panel */
+const dev = $('#dev'), toggle = $('#devToggle');
+const setDev = (open) => { dev.hidden = !open; toggle.setAttribute('aria-expanded', String(open)); };
+toggle.addEventListener('click', () => setDev(dev.hidden));
+
+/* flow */
+let cur = null;
+const flow = $('#flow');
+flow.innerHTML = T.map(t => `<li><button type="button" class="node" data-id="${t.id}"><span>${t.name}</span><small>gate: ${t.gate} · ${t.type} · slide ${t.src}</small></button></li>`).join('');
+flow.addEventListener('click', e => { const b = e.target.closest('.node'); if (b) SL.load(b.dataset.id); });
+
+/* variables */
+const chips = {};
+function chip(name, label) {
+  const d = document.createElement('div'); d.className = 'chip'; d.innerHTML = '<b></b> = <span></span>';
+  d.querySelector('b').textContent = label || name; $('#vars').appendChild(d); chips[name] = d; return d;
+}
+function paint(name, v, flash) {
+  const c = chips[name]; if (!c) return;
+  c.querySelector('span').textContent = v === '' ? '""' : String(v);
+  if (flash) { c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 600); }
+}
+function buildVars(t) {
+  $('#vars').innerHTML = ''; Object.keys(chips).forEach(k => delete chips[k]);
+  chip('_screen', 'screen'); paint('_screen', t.name);
+  CORE.concat(t.own).forEach(n => { chip(n); paint(n, GetPlayer().GetVar(n)); });
+  chip('_next', 'Next state'); paintNext();
+  chip('_inst', 'Inst text').classList.add('na'); paint('_inst', 'static (no states in this course)');
+  if (t.gate === 'submit') { chip('_quiz', 'quiz status'); paint('_quiz', 'none'); }
+}
+function paintNext() {
+  const o = SL.objState('5c075QyEndY');
+  const v = !o ? 'n/a' : (!o.enabled || /Disabled/.test(o.state)) ? 'Disabled' : 'Normal';
+  if (chips._next && chips._next.querySelector('span').textContent !== v) paint('_next', v, true);
+}
+SL.onVar = (scope, name, v) => {
+  if (scope === '_player' && chips[name]) paint(name, v, true);
+  if (scope === '_player' && name === 'sbs_step' && cur && cur.own.includes('sbs_step') && v > 0) {
+    xapi('experienced', `Step ${v} of ${GetPlayer().GetVar('sbs_max') || 4}`, '');
+    if (v === GetPlayer().GetVar('sbs_max')) xapi('completed', cur.name, 'all steps viewed');
+  }
+  queueMicrotask(paintNext);
+};
+
+/* xAPI */
+function xapi(verb, obj, res) {
+  const list = $('#xapi'); const empty = list.querySelector('.empty'); if (empty) empty.remove();
+  const li = document.createElement('li'); li.title = VERBS[verb] || '';
+  const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  li.innerHTML = `${t} <em></em> “<span></span>” <small></small>`;
+  li.querySelector('em').textContent = verb; li.querySelector('span').textContent = obj; li.querySelector('small').textContent = res;
+  list.prepend(li);
+}
+SL.onDecision = (d) => {
+  xapi(d.verb, d.object, `response: ${d.response || '(none)'} · success: ${d.success} · attempt ${d.attempt}`);
+  if (chips._quiz) paint('_quiz', d.success ? 'correct' : 'incorrect', true);
+  if (d.success && cur) xapi('completed', cur.name, 'submitted');
+};
+
+let uploads = 0;
+const _onVar = SL.onVar;
+SL.onVar = (scope, name, v) => {
+  _onVar(scope, name, v);
+  if (scope === '_player' && name === 'triggerJumpMenu') SL.home();
+  // a template whose 'jump next' trigger leads nowhere (end of the prototype) continues to the next template; the last loops to the Introduction
+  if (scope === '_player' && name === 'triggerJumpNext') { const t0 = performance.now(), at = SL.slide && SL.slide.id; setTimeout(() => { if (SL.slide && SL.slide.id === at && !(SL.navAt > t0)) SL.next(); }, 30); }
+  if (scope === '_player' && name === 'WebObj_Trigger' && v === true && cur && cur.gate === 'upload') { uploads++; if (uploads % 2 === 1) xapi('interacted', 'Screenshot upload', 'all 3 screenshots added'); }
+};
+SL.onLayer = (id, heading) => {
+  if (cur && cur.xLayers && heading && !/^introduc/i.test(heading)) xapi('experienced', heading, cur.name);
+};
+
+/* slide changes */
+SL.onSlide = (id) => {
+  if (window.SCORM) SCORM.track(id, T.map(t => t.id));
+  live.textContent = '';
+  cur = T.find(x => x.id === id) || { id, name: id, own: [], notes: [], gate: '?', type: '', src: '' };
+  flow.querySelectorAll('.node').forEach(b => b.dataset.id === id ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
+  $('#notes').innerHTML = cur.notes.concat(SHARED).map(([h, p]) => `<p><b>${h}</b>${p}</p>`).join('');
+  $('#where').textContent = `${cur.name} · slide ${cur.src} · ${T.indexOf(cur) + 1} of ${T.length}`;
+  buildVars(cur);
+  if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
+};
+
+/* tools */
+$('#restart').onclick = () => SL.restart();
+const hot = $('#hot');
+hot.onclick = () => { const on = stage.classList.toggle('debug'); hot.setAttribute('aria-pressed', String(on)); };
+$('#reset').onclick = () => {
+  (SL.course.variables || []).forEach(v => GetPlayer().SetVar(v.name, v.value));
+  $('#xapi').innerHTML = '<li class="empty">Learner decisions appear here (MCQ answers, steps viewed).</li>';
+  SL.load(T[0].id);
+};
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !dev.hidden) { setDev(false); toggle.focus(); return; }
+  if (e.target.closest('input,textarea,#stage') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'r' || e.key === 'R') SL.restart();
+  if (e.key === 'h' || e.key === 'H') hot.click();
+});
+
+/* accessibility hooks */
+SL.focusOnLoad = true;
+// names for controls that have no alt text in the .story (fix there: add alt text to each hotspot group)
+SL.labels = {
+  '6qXmOdzboKy': { '6GZF2QYfhbf': 'Return to introduction', '5V3Vj1Bhn2Y': 'Hotspot 1', '5amexaCPwiq': 'Hotspot 2', '5kHdCrkvuPc': 'Hotspot 3', '6Ogq0Ve4QsE': 'Hotspot 4', '6hfpEvARjSh': 'Hotspot 5', '6LE0L7odIEq': 'Hotspot 6' },
+  '5euxBhrSIC9': { '5l7hdBxy3tB': 'Click 1', '6JPa6ybAfre': 'Click 2', '5oVAsJq4QNi': 'Click 3', '6mNcrHIgfKF': 'Click 4' }
+};
+// focus order fixes (the .story tab order reads Hotspot 2 before 1 and 4 before 3)
+SL.tabOrder = { '6qXmOdzboKy': ['6GZF2QYfhbf', '5V3Vj1Bhn2Y', '5amexaCPwiq', '5kHdCrkvuPc', '6Ogq0Ve4QsE', '6hfpEvARjSh', '6LE0L7odIEq'] };
+const live = $('#sr-live');
+let q = [], qt = 0;
+SL.announce = (t) => { q.push(t); clearTimeout(qt); qt = setTimeout(() => { live.textContent = q.sort((a, b) => /^Forward arrow/.test(a) - /^Forward arrow/.test(b)).join(' '); q = []; }, 250); };
+// web object adapter (same-origin iframe): names, keyboard-visible delete, count announcements
+SL.onWebObject = (f) => {
+  const doc = f.contentDocument; if (!doc) return;
+  const css = doc.createElement('style');
+  css.textContent = '.deleteBtn:focus-visible,.thumb:focus-within .deleteBtn{opacity:1!important}button:focus-visible{outline:4px solid #0068D1;outline-offset:2px;box-shadow:0 0 0 7px #fff}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}';
+  doc.head.appendChild(css);
+  const say = doc.createElement('div'); say.className = 'sr-only'; say.setAttribute('aria-live', 'polite'); doc.body.appendChild(say);
+  let last = -1;
+  const fix = () => {
+    doc.querySelectorAll('input[type=file]').forEach(i => { if (!i.getAttribute('aria-label')) i.setAttribute('aria-label', 'Choose screenshot'); });
+    const thumbs = doc.querySelectorAll('.thumb'); const n = thumbs.length;
+    doc.querySelectorAll('.actionBtn').forEach(b => b.setAttribute('aria-label', n >= 3 ? 'All 3 screenshots added' : `Add screenshot, ${n} of 3 added`));
+    thumbs.forEach((t, i) => { t.querySelectorAll('img').forEach(im => { if (!im.getAttribute('alt')) im.setAttribute('alt', `Screenshot ${i + 1}`); }); const d = t.querySelector('.deleteBtn'); if (d) d.setAttribute('aria-label', `Delete screenshot ${i + 1}`); });
+    if (last >= 0 && n !== last) say.textContent = n > last ? `Screenshot added. ${n} of 3.` + (n >= 3 ? ' All screenshots added.' : '') : `Screenshot removed. ${n} of 3.`;
+    last = n;
+  };
+  new MutationObserver(fix).observe(doc.body, { childList: true, subtree: true }); fix();
+};
+
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (T.some(t => t.id === h) && (!cur || cur.id !== h)) SL.load(h); });
+SL.init({ base: 'lib/', lib: T.map(t => t.id), stage, webTitles: { '6XRChYXMFOi': 'Screenshot upload, up to 3 images' } }).then(() => {
+  const h = location.hash.slice(1);
+  const bm = window.SCORM && SCORM.bookmark();
+  SL.load(T.some(t => t.id === h) ? h : (bm && T.some(t => t.id === bm) ? bm : T[0].id));
+});
+}
+</script>
+</body>
+</html>
